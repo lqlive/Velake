@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Velake.Core/Velake.Core.csproj" />
+    <Project Path="src/Velake.EntityFrameworkCore/Velake.EntityFrameworkCore.csproj" />
+    <Project Path="src/Velake.Grpc/Velake.Grpc.csproj" />
+    <Project Path="src/Velake.Keto/Velake.Keto.csproj" />
+    <Project Path="src/Velake.Stores/Velake.Stores.csproj" />
+    <Project Path="src/Velake/Velake.csproj" />
+  </Folder>
+</Solution>

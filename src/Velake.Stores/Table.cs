@@ -1,0 +1,30 @@
+namespace Velake.Stores;
+
+public class Table<TKey> where TKey : IEquatable<TKey>
+{
+    public TKey Id { get; set; } = default!;
+
+    public TKey SchemaId { get; set; } = default!;
+
+    public string Name { get; set; } = default!;
+
+    public string TableType { get; set; } = default!;
+
+    public string? DataSourceFormat { get; set; }
+
+    public string? StorageLocation { get; set; }
+
+    public string? ViewDefinition { get; set; }
+
+    public string? Comment { get; set; }
+
+    public string? Owner { get; set; }
+
+    public string? CreatedBy { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public string? UpdatedBy { get; set; }
+
+    public DateTimeOffset? UpdatedAt { get; set; }
+}

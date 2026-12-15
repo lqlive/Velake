@@ -1,0 +1,28 @@
+namespace Velake.Stores;
+
+public class ExternalLocation<TKey> where TKey : IEquatable<TKey>
+{
+    public TKey Id { get; set; } = default!;
+
+    public TKey WorkspaceId { get; set; } = default!;
+
+    public TKey StorageCredentialId { get; set; } = default!;
+
+    public string Name { get; set; } = default!;
+
+    public string Url { get; set; } = default!;
+
+    public bool ReadOnly { get; set; }
+
+    public string? Comment { get; set; }
+
+    public string? Owner { get; set; }
+
+    public string? CreatedBy { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public string? UpdatedBy { get; set; }
+
+    public DateTimeOffset? UpdatedAt { get; set; }
+}

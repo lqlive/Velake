@@ -1,0 +1,9 @@
+{
+  "name": "Velake",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "vscode",
+  "forwardPorts": [5249],
+  "postCreateCommand": "dotnet restore Velake.slnx"
+}
