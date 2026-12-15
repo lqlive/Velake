@@ -1,4 +1,4 @@
-﻿namespace Velake.Keto;
+namespace Velake.Keto;
 
 internal class KetoAuthorizationService
 {
