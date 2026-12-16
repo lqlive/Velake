@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package velake.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Velake.Grpc.V1";
+
+service VolumeService {
+  rpc CreateVolume(CreateVolumeRequest) returns (Volume);
+  rpc GetVolume(GetVolumeRequest) returns (Volume);
+  rpc ListVolumes(ListVolumesRequest) returns (ListVolumesResponse);
+  rpc UpdateVolume(UpdateVolumeRequest) returns (Volume);
+  rpc DeleteVolume(DeleteVolumeRequest) returns (google.protobuf.Empty);
+}
+
+message Volume {
+  string id = 1;
+  string schema_id = 2;
+  string name = 3;
+  string volume_type = 4;
+  string storage_location = 5;
+  optional string comment = 6;
+  map<string, string> properties = 7;
+  optional string owner = 8;
+  optional string created_by = 9;
+  google.protobuf.Timestamp created_at = 10;
+  optional string updated_by = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+message CreateVolumeRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+  string volume_type = 5;
+  // Only for external resources. The service assigns managed locations.
+  optional string external_storage_location = 6;
+  optional string comment = 7;
+  map<string, string> properties = 8;
+}
+
+message GetVolumeRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+}
+
+message ListVolumesRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  int32 page_size = 4;
+  // Reuse the previous next_page_token with the same scope and filters.
+  string page_token = 5;
+}
+
+message ListVolumesResponse {
+  repeated Volume volumes = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// Omitted optional fields retain their current values.
+message UpdateVolumeRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+  optional string new_name = 5;
+  // Set to an empty string to clear the comment.
+  optional string comment = 6;
+  // Upsert these keys without changing other properties.
+  map<string, string> properties = 7;
+  // Keys to remove must not also appear in properties.
+  repeated string remove_property_keys = 8;
+}
+
+message DeleteVolumeRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+}

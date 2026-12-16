@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package velake.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Velake.Grpc.V1";
+
+service TableService {
+  rpc CreateTable(CreateTableRequest) returns (Table);
+  rpc GetTable(GetTableRequest) returns (Table);
+  rpc ListTables(ListTablesRequest) returns (ListTablesResponse);
+  rpc UpdateTable(UpdateTableRequest) returns (Table);
+  rpc DeleteTable(DeleteTableRequest) returns (google.protobuf.Empty);
+}
+
+message Table {
+  string id = 1;
+  string schema_id = 2;
+  string name = 3;
+  string table_type = 4;
+  optional string data_source_format = 5;
+  optional string storage_location = 6;
+  optional string view_definition = 7;
+  repeated Column columns = 8;
+  optional string comment = 9;
+  map<string, string> properties = 10;
+  optional string owner = 11;
+  optional string created_by = 12;
+  google.protobuf.Timestamp created_at = 13;
+  optional string updated_by = 14;
+  google.protobuf.Timestamp updated_at = 15;
+}
+
+message Column {
+  string name = 1;
+  int32 ordinal_position = 2;
+  string type_name = 3;
+  string type_text = 4;
+  optional string type_json = 5;
+  bool nullable = 6;
+  optional int32 partition_index = 7;
+  optional string comment = 8;
+}
+
+message CreateTableRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+  string table_type = 5;
+  optional string data_source_format = 6;
+  // Only for external resources. The service assigns managed locations.
+  optional string external_storage_location = 7;
+  optional string view_definition = 8;
+  repeated Column columns = 9;
+  optional string comment = 10;
+  map<string, string> properties = 11;
+}
+
+message GetTableRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+}
+
+message ListTablesRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  int32 page_size = 4;
+  // Reuse the previous next_page_token with the same scope and filters.
+  string page_token = 5;
+}
+
+message ListTablesResponse {
+  repeated Table tables = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// Omitted optional fields retain their current values.
+message UpdateTableRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+  optional string new_name = 5;
+  optional string view_definition = 6;
+  // Set to an empty string to clear the comment.
+  optional string comment = 7;
+  // Upsert these keys without changing other properties.
+  map<string, string> properties = 8;
+  // Keys to remove must not also appear in properties.
+  repeated string remove_property_keys = 9;
+}
+
+message DeleteTableRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+}

@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package velake.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Velake.Grpc.V1";
+
+service PermissionService {
+  rpc GrantPermission(GrantPermissionRequest) returns (Permission);
+  rpc RevokePermission(RevokePermissionRequest) returns (google.protobuf.Empty);
+  rpc ListPermissions(ListPermissionsRequest) returns (ListPermissionsResponse);
+}
+
+// A direct grant on a resource within the requested workspace.
+message Permission {
+  string id = 1;
+  string resource_type = 2;
+  string resource_id = 3;
+  string principal = 4;
+  string privilege = 5;
+  optional string grantor = 6;
+  google.protobuf.Timestamp granted_at = 7;
+}
+
+message GrantPermissionRequest {
+  string workspace_id = 1;
+  string resource_type = 2;
+  string resource_id = 3;
+  string principal = 4;
+  string privilege = 5;
+}
+
+message RevokePermissionRequest {
+  string workspace_id = 1;
+  string resource_type = 2;
+  string resource_id = 3;
+  string principal = 4;
+  string privilege = 5;
+}
+
+message ListPermissionsRequest {
+  string workspace_id = 1;
+  string resource_type = 2;
+  string resource_id = 3;
+  optional string principal = 4;
+  int32 page_size = 5;
+  // Reuse the previous next_page_token with the same scope and filters.
+  string page_token = 6;
+}
+
+message ListPermissionsResponse {
+  repeated Permission permissions = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}

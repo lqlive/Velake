@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package velake.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Velake.Grpc.V1";
+
+service SchemaService {
+  rpc CreateSchema(CreateSchemaRequest) returns (Schema);
+  rpc GetSchema(GetSchemaRequest) returns (Schema);
+  rpc ListSchemas(ListSchemasRequest) returns (ListSchemasResponse);
+  rpc UpdateSchema(UpdateSchemaRequest) returns (Schema);
+  rpc DeleteSchema(DeleteSchemaRequest) returns (google.protobuf.Empty);
+}
+
+message Schema {
+  string id = 1;
+  string catalog_id = 2;
+  string name = 3;
+  optional string storage_root = 4;
+  optional string storage_location = 5;
+  optional string comment = 6;
+  map<string, string> properties = 7;
+  optional string owner = 8;
+  optional string created_by = 9;
+  google.protobuf.Timestamp created_at = 10;
+  optional string updated_by = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+message CreateSchemaRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string name = 3;
+  optional string storage_root = 4;
+  optional string comment = 5;
+  map<string, string> properties = 6;
+}
+
+message GetSchemaRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string name = 3;
+}
+
+message ListSchemasRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  int32 page_size = 3;
+  // Reuse the previous next_page_token with the same scope and filters.
+  string page_token = 4;
+}
+
+message ListSchemasResponse {
+  repeated Schema schemas = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// Omitted optional fields retain their current values.
+message UpdateSchemaRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string name = 3;
+  optional string new_name = 4;
+  // Set to an empty string to clear the comment.
+  optional string comment = 5;
+  // Upsert these keys without changing other properties.
+  map<string, string> properties = 6;
+  // Keys to remove must not also appear in properties.
+  repeated string remove_property_keys = 7;
+}
+
+message DeleteSchemaRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string name = 3;
+  // By default, deletion fails if the resource is not empty.
+  bool force = 4;
+}

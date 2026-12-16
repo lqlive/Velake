@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package velake.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Velake.Grpc.V1";
+
+service MetastoreService {
+  rpc CreateMetastore(CreateMetastoreRequest) returns (Metastore);
+  rpc GetMetastore(GetMetastoreRequest) returns (Metastore);
+  rpc ListMetastores(ListMetastoresRequest) returns (ListMetastoresResponse);
+  rpc UpdateMetastore(UpdateMetastoreRequest) returns (Metastore);
+  rpc DeleteMetastore(DeleteMetastoreRequest) returns (google.protobuf.Empty);
+}
+
+message Metastore {
+  string id = 1;
+  string workspace_id = 2;
+  string name = 3;
+  optional string storage_root = 4;
+  optional string comment = 5;
+  map<string, string> properties = 6;
+  optional string owner = 7;
+  optional string created_by = 8;
+  google.protobuf.Timestamp created_at = 9;
+  optional string updated_by = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message CreateMetastoreRequest {
+  string workspace_id = 1;
+  string name = 2;
+  optional string storage_root = 3;
+  optional string comment = 4;
+  map<string, string> properties = 5;
+}
+
+message GetMetastoreRequest {
+  string workspace_id = 1;
+  string name = 2;
+}
+
+message ListMetastoresRequest {
+  string workspace_id = 1;
+  int32 page_size = 2;
+  // Reuse the previous next_page_token with the same scope and filters.
+  string page_token = 3;
+}
+
+message ListMetastoresResponse {
+  repeated Metastore metastores = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// Omitted optional fields retain their current values.
+message UpdateMetastoreRequest {
+  string workspace_id = 1;
+  string name = 2;
+  optional string new_name = 3;
+  // Set to an empty string to clear the comment.
+  optional string comment = 4;
+  // Upsert these keys without changing other properties.
+  map<string, string> properties = 5;
+  // Keys to remove must not also appear in properties.
+  repeated string remove_property_keys = 6;
+}
+
+message DeleteMetastoreRequest {
+  string workspace_id = 1;
+  string name = 2;
+}

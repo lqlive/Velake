@@ -1,0 +1,161 @@
+syntax = "proto3";
+
+package velake.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Velake.Grpc.V1";
+
+service ModelRegistryService {
+  rpc CreateRegisteredModel(CreateRegisteredModelRequest) returns (RegisteredModel);
+  rpc GetRegisteredModel(GetRegisteredModelRequest) returns (RegisteredModel);
+  rpc ListRegisteredModels(ListRegisteredModelsRequest) returns (ListRegisteredModelsResponse);
+  rpc UpdateRegisteredModel(UpdateRegisteredModelRequest) returns (RegisteredModel);
+  rpc DeleteRegisteredModel(DeleteRegisteredModelRequest) returns (google.protobuf.Empty);
+  rpc CreateModelVersion(CreateModelVersionRequest) returns (ModelVersion);
+  rpc GetModelVersion(GetModelVersionRequest) returns (ModelVersion);
+  rpc ListModelVersions(ListModelVersionsRequest) returns (ListModelVersionsResponse);
+  rpc UpdateModelVersion(UpdateModelVersionRequest) returns (ModelVersion);
+  rpc DeleteModelVersion(DeleteModelVersionRequest) returns (google.protobuf.Empty);
+}
+
+message RegisteredModel {
+  string id = 1;
+  string schema_id = 2;
+  string name = 3;
+  optional string storage_location = 4;
+  optional string comment = 5;
+  map<string, string> properties = 6;
+  optional string owner = 7;
+  optional string created_by = 8;
+  google.protobuf.Timestamp created_at = 9;
+  optional string updated_by = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message CreateRegisteredModelRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+  optional string comment = 5;
+  map<string, string> properties = 6;
+}
+
+message GetRegisteredModelRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+}
+
+message ListRegisteredModelsRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  int32 page_size = 4;
+  // Reuse the previous next_page_token with the same scope and filters.
+  string page_token = 5;
+}
+
+message ListRegisteredModelsResponse {
+  repeated RegisteredModel registered_models = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// Omitted optional fields retain their current values.
+message UpdateRegisteredModelRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+  optional string new_name = 5;
+  // Set to an empty string to clear the comment.
+  optional string comment = 6;
+  // Upsert these keys without changing other properties.
+  map<string, string> properties = 7;
+  // Keys to remove must not also appear in properties.
+  repeated string remove_property_keys = 8;
+}
+
+message DeleteRegisteredModelRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+}
+
+message ModelVersion {
+  string id = 1;
+  string registered_model_id = 2;
+  int64 version = 3;
+  string source = 4;
+  optional string storage_location = 5;
+  string status = 6;
+  optional string comment = 7;
+  map<string, string> properties = 8;
+  optional string owner = 9;
+  optional string created_by = 10;
+  google.protobuf.Timestamp created_at = 11;
+  optional string updated_by = 12;
+  google.protobuf.Timestamp updated_at = 13;
+}
+
+message CreateModelVersionRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string model_name = 4;
+  string source = 5;
+  optional string comment = 6;
+  map<string, string> properties = 7;
+}
+
+message GetModelVersionRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string model_name = 4;
+  int64 version = 5;
+}
+
+message ListModelVersionsRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string model_name = 4;
+  int32 page_size = 5;
+  // Reuse the previous next_page_token with the same scope and filters.
+  string page_token = 6;
+}
+
+message ListModelVersionsResponse {
+  repeated ModelVersion model_versions = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// Omitted optional fields retain their current values.
+message UpdateModelVersionRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string model_name = 4;
+  int64 version = 5;
+  // Set to an empty string to clear the comment.
+  optional string comment = 6;
+  // Upsert these keys without changing other properties.
+  map<string, string> properties = 7;
+  // Keys to remove must not also appear in properties.
+  repeated string remove_property_keys = 8;
+}
+
+message DeleteModelVersionRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string model_name = 4;
+  int64 version = 5;
+}

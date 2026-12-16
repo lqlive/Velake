@@ -1,0 +1,104 @@
+syntax = "proto3";
+
+package velake.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option csharp_namespace = "Velake.Grpc.V1";
+
+service FunctionService {
+  rpc CreateFunction(CreateFunctionRequest) returns (Function);
+  rpc GetFunction(GetFunctionRequest) returns (Function);
+  rpc ListFunctions(ListFunctionsRequest) returns (ListFunctionsResponse);
+  rpc UpdateFunction(UpdateFunctionRequest) returns (Function);
+  rpc DeleteFunction(DeleteFunctionRequest) returns (google.protobuf.Empty);
+}
+
+message Function {
+  string id = 1;
+  string schema_id = 2;
+  string name = 3;
+  string language = 4;
+  string definition = 5;
+  string return_type = 6;
+  bool is_deterministic = 7;
+  repeated FunctionParameter parameters = 8;
+  optional string comment = 9;
+  map<string, string> properties = 10;
+  optional string owner = 11;
+  optional string created_by = 12;
+  google.protobuf.Timestamp created_at = 13;
+  optional string updated_by = 14;
+  google.protobuf.Timestamp updated_at = 15;
+}
+
+message FunctionParameter {
+  string name = 1;
+  int32 ordinal_position = 2;
+  string type_name = 3;
+  string type_text = 4;
+  optional string type_json = 5;
+  optional string default_value = 6;
+  optional string comment = 7;
+}
+
+message CreateFunctionRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+  string language = 5;
+  string definition = 6;
+  string return_type = 7;
+  bool is_deterministic = 8;
+  repeated FunctionParameter parameters = 9;
+  optional string comment = 10;
+  map<string, string> properties = 11;
+}
+
+message GetFunctionRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+}
+
+message ListFunctionsRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  int32 page_size = 4;
+  // Reuse the previous next_page_token with the same scope and filters.
+  string page_token = 5;
+}
+
+message ListFunctionsResponse {
+  repeated Function functions = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// Omitted optional fields retain their current values.
+message UpdateFunctionRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+  optional string new_name = 5;
+  optional string definition = 6;
+  optional bool is_deterministic = 7;
+  // Set to an empty string to clear the comment.
+  optional string comment = 8;
+  // Upsert these keys without changing other properties.
+  map<string, string> properties = 9;
+  // Keys to remove must not also appear in properties.
+  repeated string remove_property_keys = 10;
+}
+
+message DeleteFunctionRequest {
+  string workspace_id = 1;
+  string catalog_name = 2;
+  string schema_name = 3;
+  string name = 4;
+}
