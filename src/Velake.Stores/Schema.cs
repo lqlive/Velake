@@ -2,7 +2,7 @@ namespace Velake.Stores;
 
 public class Schema<TKey> where TKey : IEquatable<TKey>
 {
-    public TKey Id { get; set; } = default!;
+    public TKey Id { get; set; } = EntityId.Create<TKey>();
 
     public TKey CatalogId { get; set; } = default!;
 

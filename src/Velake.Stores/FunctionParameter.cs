@@ -2,7 +2,7 @@ namespace Velake.Stores;
 
 public class FunctionParameter<TKey> where TKey : IEquatable<TKey>
 {
-    public TKey Id { get; set; } = default!;
+    public TKey Id { get; set; } = EntityId.Create<TKey>();
 
     public TKey FunctionId { get; set; } = default!;
 

@@ -1,6 +1,6 @@
 namespace Velake.EntityFrameworkCore;
 
-public class VelakeEntityFrameworkBuilderExtensions
+public static class VelakeEntityFrameworkBuilderExtensions
 {
 
 }
