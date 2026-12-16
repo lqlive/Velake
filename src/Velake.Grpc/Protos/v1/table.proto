@@ -8,14 +8,14 @@ import "google/protobuf/timestamp.proto";
 option csharp_namespace = "Velake.Grpc.V1";
 
 service TableService {
-  rpc CreateTable(CreateTableRequest) returns (Table);
-  rpc GetTable(GetTableRequest) returns (Table);
+  rpc CreateTable(CreateTableRequest) returns (TableResponse);
+  rpc GetTable(GetTableRequest) returns (TableResponse);
   rpc ListTables(ListTablesRequest) returns (ListTablesResponse);
-  rpc UpdateTable(UpdateTableRequest) returns (Table);
+  rpc UpdateTable(UpdateTableRequest) returns (TableResponse);
   rpc DeleteTable(DeleteTableRequest) returns (google.protobuf.Empty);
 }
 
-message Table {
+message TableResponse {
   string id = 1;
   string schema_id = 2;
   string name = 3;
@@ -76,7 +76,7 @@ message ListTablesRequest {
 }
 
 message ListTablesResponse {
-  repeated Table tables = 1;
+  repeated TableResponse tables = 1;
   // Empty on the last page.
   string next_page_token = 2;
 }

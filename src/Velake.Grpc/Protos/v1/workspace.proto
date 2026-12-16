@@ -8,14 +8,14 @@ import "google/protobuf/timestamp.proto";
 option csharp_namespace = "Velake.Grpc.V1";
 
 service WorkspaceService {
-  rpc CreateWorkspace(CreateWorkspaceRequest) returns (Workspace);
-  rpc GetWorkspace(GetWorkspaceRequest) returns (Workspace);
+  rpc CreateWorkspace(CreateWorkspaceRequest) returns (WorkspaceResponse);
+  rpc GetWorkspace(GetWorkspaceRequest) returns (WorkspaceResponse);
   rpc ListWorkspaces(ListWorkspacesRequest) returns (ListWorkspacesResponse);
-  rpc UpdateWorkspace(UpdateWorkspaceRequest) returns (Workspace);
+  rpc UpdateWorkspace(UpdateWorkspaceRequest) returns (WorkspaceResponse);
   rpc DeleteWorkspace(DeleteWorkspaceRequest) returns (google.protobuf.Empty);
 }
 
-message Workspace {
+message WorkspaceResponse {
   string id = 1;
   string name = 2;
   optional string comment = 3;
@@ -44,7 +44,7 @@ message ListWorkspacesRequest {
 }
 
 message ListWorkspacesResponse {
-  repeated Workspace workspaces = 1;
+  repeated WorkspaceResponse workspaces = 1;
   // Empty on the last page.
   string next_page_token = 2;
 }

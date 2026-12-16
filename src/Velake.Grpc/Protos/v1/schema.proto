@@ -8,14 +8,14 @@ import "google/protobuf/timestamp.proto";
 option csharp_namespace = "Velake.Grpc.V1";
 
 service SchemaService {
-  rpc CreateSchema(CreateSchemaRequest) returns (Schema);
-  rpc GetSchema(GetSchemaRequest) returns (Schema);
+  rpc CreateSchema(CreateSchemaRequest) returns (SchemaResponse);
+  rpc GetSchema(GetSchemaRequest) returns (SchemaResponse);
   rpc ListSchemas(ListSchemasRequest) returns (ListSchemasResponse);
-  rpc UpdateSchema(UpdateSchemaRequest) returns (Schema);
+  rpc UpdateSchema(UpdateSchemaRequest) returns (SchemaResponse);
   rpc DeleteSchema(DeleteSchemaRequest) returns (google.protobuf.Empty);
 }
 
-message Schema {
+message SchemaResponse {
   string id = 1;
   string catalog_id = 2;
   string name = 3;
@@ -54,7 +54,7 @@ message ListSchemasRequest {
 }
 
 message ListSchemasResponse {
-  repeated Schema schemas = 1;
+  repeated SchemaResponse schemas = 1;
   // Empty on the last page.
   string next_page_token = 2;
 }

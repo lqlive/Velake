@@ -8,14 +8,14 @@ import "google/protobuf/timestamp.proto";
 option csharp_namespace = "Velake.Grpc.V1";
 
 service MetastoreService {
-  rpc CreateMetastore(CreateMetastoreRequest) returns (Metastore);
-  rpc GetMetastore(GetMetastoreRequest) returns (Metastore);
+  rpc CreateMetastore(CreateMetastoreRequest) returns (MetastoreResponse);
+  rpc GetMetastore(GetMetastoreRequest) returns (MetastoreResponse);
   rpc ListMetastores(ListMetastoresRequest) returns (ListMetastoresResponse);
-  rpc UpdateMetastore(UpdateMetastoreRequest) returns (Metastore);
+  rpc UpdateMetastore(UpdateMetastoreRequest) returns (MetastoreResponse);
   rpc DeleteMetastore(DeleteMetastoreRequest) returns (google.protobuf.Empty);
 }
 
-message Metastore {
+message MetastoreResponse {
   string id = 1;
   string workspace_id = 2;
   string name = 3;
@@ -50,7 +50,7 @@ message ListMetastoresRequest {
 }
 
 message ListMetastoresResponse {
-  repeated Metastore metastores = 1;
+  repeated MetastoreResponse metastores = 1;
   // Empty on the last page.
   string next_page_token = 2;
 }

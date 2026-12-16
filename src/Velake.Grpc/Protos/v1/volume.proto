@@ -8,14 +8,14 @@ import "google/protobuf/timestamp.proto";
 option csharp_namespace = "Velake.Grpc.V1";
 
 service VolumeService {
-  rpc CreateVolume(CreateVolumeRequest) returns (Volume);
-  rpc GetVolume(GetVolumeRequest) returns (Volume);
+  rpc CreateVolume(CreateVolumeRequest) returns (VolumeResponse);
+  rpc GetVolume(GetVolumeRequest) returns (VolumeResponse);
   rpc ListVolumes(ListVolumesRequest) returns (ListVolumesResponse);
-  rpc UpdateVolume(UpdateVolumeRequest) returns (Volume);
+  rpc UpdateVolume(UpdateVolumeRequest) returns (VolumeResponse);
   rpc DeleteVolume(DeleteVolumeRequest) returns (google.protobuf.Empty);
 }
 
-message Volume {
+message VolumeResponse {
   string id = 1;
   string schema_id = 2;
   string name = 3;
@@ -59,7 +59,7 @@ message ListVolumesRequest {
 }
 
 message ListVolumesResponse {
-  repeated Volume volumes = 1;
+  repeated VolumeResponse volumes = 1;
   // Empty on the last page.
   string next_page_token = 2;
 }

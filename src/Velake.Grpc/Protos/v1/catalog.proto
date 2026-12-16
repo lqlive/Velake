@@ -8,14 +8,14 @@ import "google/protobuf/timestamp.proto";
 option csharp_namespace = "Velake.Grpc.V1";
 
 service CatalogService {
-  rpc CreateCatalog(CreateCatalogRequest) returns (Catalog);
-  rpc GetCatalog(GetCatalogRequest) returns (Catalog);
+  rpc CreateCatalog(CreateCatalogRequest) returns (CatalogResponse);
+  rpc GetCatalog(GetCatalogRequest) returns (CatalogResponse);
   rpc ListCatalogs(ListCatalogsRequest) returns (ListCatalogsResponse);
-  rpc UpdateCatalog(UpdateCatalogRequest) returns (Catalog);
+  rpc UpdateCatalog(UpdateCatalogRequest) returns (CatalogResponse);
   rpc DeleteCatalog(DeleteCatalogRequest) returns (google.protobuf.Empty);
 }
 
-message Catalog {
+message CatalogResponse {
   string id = 1;
   string workspace_id = 2;
   string name = 3;
@@ -51,7 +51,7 @@ message ListCatalogsRequest {
 }
 
 message ListCatalogsResponse {
-  repeated Catalog catalogs = 1;
+  repeated CatalogResponse catalogs = 1;
   // Empty on the last page.
   string next_page_token = 2;
 }

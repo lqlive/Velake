@@ -8,19 +8,19 @@ import "google/protobuf/timestamp.proto";
 option csharp_namespace = "Velake.Grpc.V1";
 
 service ModelRegistryService {
-  rpc CreateRegisteredModel(CreateRegisteredModelRequest) returns (RegisteredModel);
-  rpc GetRegisteredModel(GetRegisteredModelRequest) returns (RegisteredModel);
+  rpc CreateRegisteredModel(CreateRegisteredModelRequest) returns (RegisteredModelResponse);
+  rpc GetRegisteredModel(GetRegisteredModelRequest) returns (RegisteredModelResponse);
   rpc ListRegisteredModels(ListRegisteredModelsRequest) returns (ListRegisteredModelsResponse);
-  rpc UpdateRegisteredModel(UpdateRegisteredModelRequest) returns (RegisteredModel);
+  rpc UpdateRegisteredModel(UpdateRegisteredModelRequest) returns (RegisteredModelResponse);
   rpc DeleteRegisteredModel(DeleteRegisteredModelRequest) returns (google.protobuf.Empty);
-  rpc CreateModelVersion(CreateModelVersionRequest) returns (ModelVersion);
-  rpc GetModelVersion(GetModelVersionRequest) returns (ModelVersion);
+  rpc CreateModelVersion(CreateModelVersionRequest) returns (ModelVersionResponse);
+  rpc GetModelVersion(GetModelVersionRequest) returns (ModelVersionResponse);
   rpc ListModelVersions(ListModelVersionsRequest) returns (ListModelVersionsResponse);
-  rpc UpdateModelVersion(UpdateModelVersionRequest) returns (ModelVersion);
+  rpc UpdateModelVersion(UpdateModelVersionRequest) returns (ModelVersionResponse);
   rpc DeleteModelVersion(DeleteModelVersionRequest) returns (google.protobuf.Empty);
 }
 
-message RegisteredModel {
+message RegisteredModelResponse {
   string id = 1;
   string schema_id = 2;
   string name = 3;
@@ -60,7 +60,7 @@ message ListRegisteredModelsRequest {
 }
 
 message ListRegisteredModelsResponse {
-  repeated RegisteredModel registered_models = 1;
+  repeated RegisteredModelResponse registered_models = 1;
   // Empty on the last page.
   string next_page_token = 2;
 }
@@ -87,7 +87,7 @@ message DeleteRegisteredModelRequest {
   string name = 4;
 }
 
-message ModelVersion {
+message ModelVersionResponse {
   string id = 1;
   string registered_model_id = 2;
   int64 version = 3;
@@ -132,7 +132,7 @@ message ListModelVersionsRequest {
 }
 
 message ListModelVersionsResponse {
-  repeated ModelVersion model_versions = 1;
+  repeated ModelVersionResponse model_versions = 1;
   // Empty on the last page.
   string next_page_token = 2;
 }
