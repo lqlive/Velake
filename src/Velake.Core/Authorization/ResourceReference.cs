@@ -9,7 +9,7 @@ public sealed record ResourceReference<TKey>(
     TKey ResourceId)
     where TKey : IEquatable<TKey>
 {
-    public string GetResourceIdString()
+    public string ToIdString()
     {
         var id = Convert.ToString(ResourceId, CultureInfo.InvariantCulture);
         ArgumentException.ThrowIfNullOrWhiteSpace(id);

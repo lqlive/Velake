@@ -19,7 +19,7 @@ internal sealed class KetoResource
     public static KetoResource From<TKey>(ResourceReference<TKey> resource) where TKey : IEquatable<TKey>
     {
         ArgumentNullException.ThrowIfNull(resource);
-        return new KetoResource(resource.ResourceType, resource.GetResourceIdString());
+        return new KetoResource(resource.ResourceType, resource.ToIdString());
     }
 
     public RelationQuery Query(string? relationName)
