@@ -13,25 +13,9 @@ class Group implements Namespace {
 class Workspace implements Namespace {
   related: {
     grantUseWorkspace: (User | SubjectSet<Group, "members">)[]
-    owners: (User | SubjectSet<Group, "members">)[]
-    grantManage: (User | SubjectSet<Group, "members">)[]
-  }
-
-  permits = {
-    MANAGE: (ctx: Context) =>
-      this.related.owners.includes(ctx.subject) || this.related.grantManage.includes(ctx.subject),
-
-    USE_WORKSPACE: (ctx: Context) =>
-      this.related.grantUseWorkspace.includes(ctx.subject) || this.permits.MANAGE(ctx),
-  }
-}
-
-class Metastore implements Namespace {
-  related: {
-    parents: Workspace[]
-    owners: (User | SubjectSet<Group, "members">)[]
-    grantManage: (User | SubjectSet<Group, "members">)[]
     grantCreateCatalog: (User | SubjectSet<Group, "members">)[]
+    owners: (User | SubjectSet<Group, "members">)[]
+    grantManage: (User | SubjectSet<Group, "members">)[]
   }
 
   permits = {
@@ -40,12 +24,16 @@ class Metastore implements Namespace {
     MANAGE: (ctx: Context) =>
       this.permits.isOwner(ctx) || this.related.grantManage.includes(ctx.subject),
 
+    USE_WORKSPACE: (ctx: Context) =>
+      this.related.grantUseWorkspace.includes(ctx.subject) || this.permits.MANAGE(ctx),
+
     CREATE_CATALOG: (ctx: Context) =>
-      this.permits.isOwner(ctx) || this.related.grantCreateCatalog.includes(ctx.subject),
+      this.permits.isOwner(ctx) ||
+      (this.permits.USE_WORKSPACE(ctx) && this.related.grantCreateCatalog.includes(ctx.subject)),
   }
 }
 
-// Catalog → Schema → data objects. The caller must link each child to one
+// Workspace → Catalog → Schema → data objects. Link each child to one
 // verified parent in the same workspace. Keto traverses every stored parent.
 class Catalog implements Namespace {
   related: {

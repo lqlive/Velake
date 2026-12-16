@@ -6,6 +6,8 @@ public class Workspace<TKey> where TKey : IEquatable<TKey>
 
     public string Name { get; set; } = default!;
 
+    public string? StorageRoot { get; set; }
+
     public string? Comment { get; set; }
 
     public string? Owner { get; set; }

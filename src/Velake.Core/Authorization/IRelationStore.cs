@@ -10,6 +10,12 @@ public interface IRelationStore<TKey> where TKey : IEquatable<TKey>
         Relation relation,
         CancellationToken cancellationToken);
 
+    /// <summary>Creates the initial relationships of a new resource together.</summary>
+    Task CreateAsync(
+        ResourceReference<TKey> resource,
+        IReadOnlyList<Relation> relations,
+        CancellationToken cancellationToken);
+
     Task DeleteAsync(
         ResourceReference<TKey> resource,
         Relation relation,

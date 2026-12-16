@@ -14,7 +14,6 @@ public sealed class Privilege
     public static Privilege Manage { get; } = new(nameof(Manage),
         [
             "Workspace",
-            "Metastore",
             "Catalog",
             "Schema",
             "Table",
@@ -26,7 +25,7 @@ public sealed class Privilege
         ]);
 
     public static Privilege UseWorkspace { get; } = new(nameof(UseWorkspace), ["Workspace"]);
-    public static Privilege CreateCatalog { get; } = new(nameof(CreateCatalog), ["Metastore"]);
+    public static Privilege CreateCatalog { get; } = new(nameof(CreateCatalog), ["Workspace"]);
     public static Privilege UseCatalog { get; } = new(nameof(UseCatalog), ["Catalog"]);
     public static Privilege CreateSchema { get; } = new(nameof(CreateSchema), ["Catalog"]);
     public static Privilege UseSchema { get; } = new(nameof(UseSchema), ["Schema"], ["Catalog"]);

@@ -24,8 +24,17 @@ public sealed class KetoRelationStore<TKey>(KetoClient client) : IRelationStore<
         var result = await response.ResponseAsync;
         if (result.RelationTuples.Count == 0)
         {
-            await ApplyAsync(tuple, DeltaAction.Insert, cancellationToken);
+            await ApplyAsync([tuple], DeltaAction.Insert, cancellationToken);
         }
+    }
+
+    public Task CreateAsync(
+        ResourceReference<TKey> resource,
+        IReadOnlyList<Relation> relations,
+        CancellationToken cancellationToken)
+    {
+        var target = KetoResource.From(resource);
+        return ApplyAsync(relations.Select(target.ToTuple), DeltaAction.Insert, cancellationToken);
     }
 
     public Task DeleteAsync(
@@ -34,7 +43,7 @@ public sealed class KetoRelationStore<TKey>(KetoClient client) : IRelationStore<
         CancellationToken cancellationToken)
     {
         var tuple = KetoResource.From(resource).ToTuple(relation);
-        return ApplyAsync(tuple, DeltaAction.Delete, cancellationToken);
+        return ApplyAsync([tuple], DeltaAction.Delete, cancellationToken);
     }
 
     public async Task<PagedCollection<Relation>> ListAsync(
@@ -60,12 +69,13 @@ public sealed class KetoRelationStore<TKey>(KetoClient client) : IRelationStore<
             result.NextPageToken.Length == 0 ? null : result.NextPageToken);
     }
 
-    private async Task ApplyAsync(RelationTuple tuple, DeltaAction action, CancellationToken cancellationToken)
+    private async Task ApplyAsync(IEnumerable<RelationTuple> tuples, DeltaAction action, CancellationToken cancellationToken)
     {
-        var request = new TransactRelationTuplesRequest
+        var request = new TransactRelationTuplesRequest();
+        foreach (var tuple in tuples)
         {
-            RelationTupleDeltas = { new RelationTupleDelta { Action = action, RelationTuple = tuple } }
-        };
+            request.RelationTupleDeltas.Add(new RelationTupleDelta { Action = action, RelationTuple = tuple });
+        }
 
         using var response = client.Write.TransactRelationTuplesAsync(request, cancellationToken: cancellationToken);
         await response.ResponseAsync;
