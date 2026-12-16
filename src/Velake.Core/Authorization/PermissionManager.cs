@@ -1,109 +1,50 @@
 using Velake.Core.Pagination;
+using Velake.Stores;
 
 namespace Velake.Core.Authorization;
 
 /// <summary>
-/// Operates in the caller's authorized workspace. Resource references must come from
-/// trusted metadata lookups, including the subject of a resource-to-resource relation.
+/// Records direct grants and maintains their corresponding relations.
+/// The caller must resolve resources in the authorized workspace and check MANAGE first.
 /// </summary>
 public class PermissionManager<TKey>(
-    TKey workspaceId,
-    IAuthorizationService<TKey> authorization,
+    string actor,
+    IPermissionStore<TKey> permissions,
     IRelationStore<TKey> relations) where TKey : IEquatable<TKey>
 {
-    public Task<bool> AuthorizeAsync(
+    public async Task<Permission<TKey>> GrantAsync(
+        ResourceReference<TKey> resource,
         string principal,
-        ResourceReference<TKey> resource,
-        string action,
+        Privilege privilege,
         CancellationToken cancellationToken)
     {
-        EnsureWorkspace(resource);
-        return authorization.AuthorizeAsync(principal, resource, action, cancellationToken);
+        ArgumentException.ThrowIfNullOrWhiteSpace(principal);
+        var relation = new Relation.Principal(privilege.GetRelationName(resource.ResourceType), principal);
+
+        // Record the grant before enabling access. A retry can finish a partial write.
+        var permission = await permissions.GrantAsync(resource, principal, privilege.Name, actor, cancellationToken);
+        await relations.CreateAsync(resource, relation, cancellationToken);
+        return permission;
     }
 
-    public Task<IReadOnlyList<ResourceReference<TKey>>> AuthorizeManyAsync(
+    public async Task RevokeAsync(
+        ResourceReference<TKey> resource,
         string principal,
-        IReadOnlyList<ResourceReference<TKey>> resources,
-        string action,
+        Privilege privilege,
         CancellationToken cancellationToken)
     {
-        // Later batches must use the same references that were checked here.
-        var snapshot = resources.ToArray();
-        foreach (var resource in snapshot)
-        {
-            EnsureWorkspace(resource);
-        }
+        ArgumentException.ThrowIfNullOrWhiteSpace(principal);
+        var relation = new Relation.Principal(privilege.GetRelationName(resource.ResourceType), principal);
 
-        return authorization.AuthorizeManyAsync(principal, snapshot, action, cancellationToken);
+        // Remove access first so a failed record update cannot restore a revoked grant.
+        await relations.DeleteAsync(resource, relation, cancellationToken);
+        await permissions.RevokeAsync(resource, principal, privilege.Name, cancellationToken);
     }
 
-    public Task CreateRelationAsync(
+    public Task<PagedCollection<Permission<TKey>>> ListAsync(
         ResourceReference<TKey> resource,
-        Relation.Principal principal,
-        CancellationToken cancellationToken)
-    {
-        EnsureWorkspace(resource);
-        return relations.CreateAsync(resource, principal, cancellationToken);
-    }
-
-    public Task CreateRelationAsync(
-        ResourceReference<TKey> resource,
-        string name,
-        ResourceReference<TKey> subject,
-        string? subjectRelation,
-        CancellationToken cancellationToken)
-    {
-        var relation = ResourceRelation(resource, name, subject, subjectRelation);
-        return relations.CreateAsync(resource, relation, cancellationToken);
-    }
-
-    public Task DeleteRelationAsync(
-        ResourceReference<TKey> resource,
-        Relation.Principal principal,
-        CancellationToken cancellationToken)
-    {
-        EnsureWorkspace(resource);
-        return relations.DeleteAsync(resource, principal, cancellationToken);
-    }
-
-    public Task DeleteRelationAsync(
-        ResourceReference<TKey> resource,
-        string name,
-        ResourceReference<TKey> subject,
-        string? subjectRelation,
-        CancellationToken cancellationToken)
-    {
-        var relation = ResourceRelation(resource, name, subject, subjectRelation);
-        return relations.DeleteAsync(resource, relation, cancellationToken);
-    }
-
-    public Task<PagedCollection<Relation>> ListRelationsAsync(
-        ResourceReference<TKey> resource,
-        string? relationName,
+        string? principal,
         PageOptions options,
-        CancellationToken cancellationToken)
-    {
-        EnsureWorkspace(resource);
-        return relations.ListAsync(resource, relationName, options, cancellationToken);
-    }
-
-    private Relation.Resource ResourceRelation(
-        ResourceReference<TKey> resource,
-        string name,
-        ResourceReference<TKey> subject,
-        string? subjectRelation)
-    {
-        EnsureWorkspace(resource);
-        EnsureWorkspace(subject);
-        return new Relation.Resource(name, subject.ResourceType, subject.GetResourceIdString(), subjectRelation);
-    }
-
-    private void EnsureWorkspace(ResourceReference<TKey> resource)
-    {
-        if (!workspaceId.Equals(resource.WorkspaceId) ||
-            (resource.ResourceType == "Workspace" && !workspaceId.Equals(resource.ResourceId)))
-        {
-            throw new UnauthorizedAccessException("The resource belongs to another workspace.");
-        }
-    }
+        CancellationToken cancellationToken) =>
+        permissions.ListAsync(resource, principal, options, cancellationToken);
 }

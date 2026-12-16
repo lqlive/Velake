@@ -1,2 +1,6 @@
 namespaces:
   location: file:///etc/keto/namespaces.ts
+
+limit:
+  # Allow a table check to reach a catalog grant through a group membership.
+  max_read_depth: 10

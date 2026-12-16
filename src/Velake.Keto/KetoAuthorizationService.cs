@@ -9,12 +9,13 @@ public sealed class KetoAuthorizationService<TKey>(KetoClient client) : IAuthori
     public async Task<bool> AuthorizeAsync(
         string principal,
         ResourceReference<TKey> resource,
-        string action,
+        Privilege privilege,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(privilege);
         var request = new CheckRequest
         {
-            Tuple = KetoResource.From(resource).ToTuple(new Relation.Principal(action, principal))
+            Tuple = CheckTuple(resource, principal, privilege)
         };
 
         using var response = client.Check.CheckAsync(request, cancellationToken: cancellationToken);
@@ -25,22 +26,21 @@ public sealed class KetoAuthorizationService<TKey>(KetoClient client) : IAuthori
     public async Task<IReadOnlyList<ResourceReference<TKey>>> AuthorizeManyAsync(
         string principal,
         IReadOnlyList<ResourceReference<TKey>> resources,
-        string action,
+        Privilege privilege,
         CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(principal);
-        ArgumentException.ThrowIfNullOrWhiteSpace(action);
+        ArgumentNullException.ThrowIfNull(privilege);
         ArgumentNullException.ThrowIfNull(resources);
         cancellationToken.ThrowIfCancellationRequested();
 
         var authorized = new List<ResourceReference<TKey>>();
-        var relation = new Relation.Principal(action, principal);
         foreach (var batch in resources.Chunk(client.BatchSize))
         {
             var request = new BatchCheckRequest();
             foreach (var resource in batch)
             {
-                request.Tuples.Add(KetoResource.From(resource).ToTuple(relation));
+                request.Tuples.Add(CheckTuple(resource, principal, privilege));
             }
 
             using var response = client.Check.BatchCheckAsync(request, cancellationToken: cancellationToken);
@@ -66,5 +66,16 @@ public sealed class KetoAuthorizationService<TKey>(KetoClient client) : IAuthori
         }
 
         return authorized;
+    }
+
+    private static RelationTuple CheckTuple(ResourceReference<TKey> resource, string principal, Privilege privilege)
+    {
+        ArgumentNullException.ThrowIfNull(resource);
+        if (!privilege.CanCheckOn(resource.ResourceType))
+        {
+            throw new ArgumentException($"Cannot check {privilege.Name} on {resource.ResourceType}.", nameof(privilege));
+        }
+
+        return KetoResource.From(resource).ToTuple(new Relation.Principal(privilege.Name, principal));
     }
 }

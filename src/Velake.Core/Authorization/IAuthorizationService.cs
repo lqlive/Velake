@@ -5,7 +5,7 @@ public interface IAuthorizationService<TKey> where TKey : IEquatable<TKey>
     Task<bool> AuthorizeAsync(
         string principal,
         ResourceReference<TKey> resource,
-        string action,
+        Privilege privilege,
         CancellationToken cancellationToken);
 
     /// <summary>
@@ -14,6 +14,6 @@ public interface IAuthorizationService<TKey> where TKey : IEquatable<TKey>
     Task<IReadOnlyList<ResourceReference<TKey>>> AuthorizeManyAsync(
         string principal,
         IReadOnlyList<ResourceReference<TKey>> resources,
-        string action,
+        Privilege privilege,
         CancellationToken cancellationToken);
 }
