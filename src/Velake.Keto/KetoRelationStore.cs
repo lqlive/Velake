@@ -20,7 +20,7 @@ public sealed class KetoRelationStore<TKey>(KetoClient client) : IRelationStore<
         query.Subject = tuple.Subject;
         var request = new ListRelationTuplesRequest { RelationQuery = query, PageSize = 1 };
 
-        using var response = client.Read.ListRelationTuplesAsync(request, client.CreateCallOptions(cancellationToken));
+        using var response = client.Read.ListRelationTuplesAsync(request, cancellationToken: cancellationToken);
         var result = await response.ResponseAsync;
         if (result.RelationTuples.Count == 0)
         {
@@ -53,7 +53,7 @@ public sealed class KetoRelationStore<TKey>(KetoClient client) : IRelationStore<
             PageToken = options.PageToken ?? string.Empty
         };
 
-        using var response = client.Read.ListRelationTuplesAsync(request, client.CreateCallOptions(cancellationToken));
+        using var response = client.Read.ListRelationTuplesAsync(request, cancellationToken: cancellationToken);
         var result = await response.ResponseAsync;
         return new PagedCollection<Relation>(
             result.RelationTuples.Select(target.FromTuple).ToArray(),
@@ -67,7 +67,7 @@ public sealed class KetoRelationStore<TKey>(KetoClient client) : IRelationStore<
             RelationTupleDeltas = { new RelationTupleDelta { Action = action, RelationTuple = tuple } }
         };
 
-        using var response = client.Write.TransactRelationTuplesAsync(request, client.CreateCallOptions(cancellationToken));
+        using var response = client.Write.TransactRelationTuplesAsync(request, cancellationToken: cancellationToken);
         await response.ResponseAsync;
     }
 }

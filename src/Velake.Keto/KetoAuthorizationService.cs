@@ -17,7 +17,7 @@ public sealed class KetoAuthorizationService<TKey>(KetoClient client) : IAuthori
             Tuple = KetoResource.From(resource).ToTuple(new Relation.Principal(action, principal))
         };
 
-        using var response = client.Check.CheckAsync(request, client.CreateCallOptions(cancellationToken));
+        using var response = client.Check.CheckAsync(request, cancellationToken: cancellationToken);
         var result = await response.ResponseAsync;
         return result.Allowed;
     }
@@ -43,7 +43,7 @@ public sealed class KetoAuthorizationService<TKey>(KetoClient client) : IAuthori
                 request.Tuples.Add(KetoResource.From(resource).ToTuple(relation));
             }
 
-            using var response = client.Check.BatchCheckAsync(request, client.CreateCallOptions(cancellationToken));
+            using var response = client.Check.BatchCheckAsync(request, cancellationToken: cancellationToken);
             var result = await response.ResponseAsync;
             if (result.Results.Count != batch.Length)
             {

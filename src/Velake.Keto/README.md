@@ -9,6 +9,7 @@ The build generates internal C# clients. Keep the upstream import paths intact w
 Reuse one `KetoClient` per deployment and dispose it at shutdown. The defaults are
 `http://localhost:4466` for checks and reads and `http://localhost:4467` for writes.
 Set `BatchSize` to the server's batch limit or lower. It defaults to 10.
+The adapter sets no gRPC deadline. Pass the caller's `CancellationToken` to cancel pending requests.
 
 ```csharp
 using Velake.Core.Authorization;
