@@ -1,5 +1,33 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Velake;
+using Velake.Core;
+using Velake.Endpoints;
+using Velake.EntityFrameworkCore;
+using Velake.Keto;
+
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.TryAddScoped<ICurrentUser, DefaultCurrentUser>();
+builder.Services.AddAuthentication("Development")
+    .AddScheme<AuthenticationSchemeOptions, DevelopmentAuthenticationHandler>("Development", null);
+builder.Services.AddAuthorization();
+builder.Services.AddProblemDetails();
+
+builder.Services.AddVelake<Guid>()
+    .AddEntityFrameworkStores(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Velake")))
+    .AddKeto(builder.Configuration.GetSection("Keto").Bind);
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapWorkspaceEndpoints();
+app.MapCatalogEndpoints();
 
 await app.RunAsync();

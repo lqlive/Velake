@@ -8,7 +8,7 @@ namespace Velake.Core.Authorization;
 /// The caller must resolve resources in the authorized workspace and check MANAGE first.
 /// </summary>
 public class PermissionManager<TKey>(
-    string actor,
+    ICurrentUser currentUser,
     IPermissionStore<TKey> permissions,
     IRelationStore<TKey> relations) where TKey : IEquatable<TKey>
 {
@@ -22,7 +22,7 @@ public class PermissionManager<TKey>(
         var relation = new Relation.Principal(privilege.GetRelationName(resource.ResourceType), principal);
 
         // Record the grant before enabling access. A retry can finish a partial write.
-        var permission = await permissions.GrantAsync(resource, principal, privilege.Name, actor, cancellationToken);
+        var permission = await permissions.GrantAsync(resource, principal, privilege.Name, currentUser.Id, cancellationToken);
         await relations.CreateAsync(resource, relation, cancellationToken);
         return permission;
     }

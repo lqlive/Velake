@@ -16,7 +16,7 @@ public class RegisteredModel<TKey> where TKey : IEquatable<TKey>
 
     public string? CreatedBy { get; set; }
 
-    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
     public string? UpdatedBy { get; set; }
 

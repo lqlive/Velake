@@ -53,12 +53,11 @@ public sealed class KetoRelationStore<TKey>(KetoClient client) : IRelationStore<
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(options);
-        ArgumentOutOfRangeException.ThrowIfNegative(options.PageSize);
         var target = KetoResource.From(resource);
         var request = new ListRelationTuplesRequest
         {
             RelationQuery = target.Query(relationName),
-            PageSize = options.PageSize == 0 ? 50 : Math.Min(options.PageSize, 1000),
+            PageSize = options.GetPageSize(),
             PageToken = options.PageToken ?? string.Empty
         };
 

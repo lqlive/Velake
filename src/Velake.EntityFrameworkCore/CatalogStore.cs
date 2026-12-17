@@ -16,7 +16,7 @@ public class CatalogStore<TKey>(VelakeDbContext<TKey> context) : ICatalogStore<T
 
     public Task UpdateAsync(Catalog<TKey> catalog, CancellationToken cancellationToken)
     {
-        context.Catalogs.Update(catalog).Property(c => c.WorkspaceId).IsModified = false;
+        context.Catalogs.Update(catalog);
         return context.SaveChangesAsync(cancellationToken);
     }
 

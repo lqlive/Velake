@@ -1,9 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <ItemGroup>
+    <ProjectReference Include="..\Velake.Core\Velake.Core.csproj" />
+    <ProjectReference Include="..\Velake.EntityFrameworkCore\Velake.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\Velake.Keto\Velake.Keto.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>fd880ef1-98e3-46c5-9ab3-c5778aae8ce0</UserSecretsId>
   </PropertyGroup>
 
 </Project>

@@ -1,0 +1,63 @@
+# From the repository root, run
+# dotnet run --project src/Velake --configuration Release --launch-profile local
+# Send the requests in order. The first response supplies the workspace ID.
+
+@baseUrl = http://localhost:5249/api/v1
+@workspaceId = {{createWorkspace.response.body.$.id}}
+
+### Alice creates a workspace (201)
+# @name createWorkspace
+POST {{baseUrl}}/workspaces
+X-Dev-User: alice
+Content-Type: application/json
+
+{
+  "name": "development-{{$guid}}",
+  "comment": "Local workspace"
+}
+
+### Get Alice's workspace (200)
+GET {{baseUrl}}/workspaces/{{workspaceId}}
+X-Dev-User: alice
+
+### List Alice's workspaces (200). Pass nextPageToken as pageToken to continue.
+GET {{baseUrl}}/workspaces?pageSize=10
+X-Dev-User: alice
+
+### Alice creates a catalog (201)
+POST {{baseUrl}}/workspaces/{{workspaceId}}/catalogs
+X-Dev-User: alice
+Content-Type: application/json
+
+{
+  "name": "sales",
+  "comment": "Sales catalog"
+}
+
+### Get a catalog by name (200)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales
+X-Dev-User: alice
+
+### List accessible catalogs (200)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs?pageSize=10
+X-Dev-User: alice
+
+### Bob cannot create a catalog in Alice's workspace (403)
+POST {{baseUrl}}/workspaces/{{workspaceId}}/catalogs
+X-Dev-User: bob
+Content-Type: application/json
+
+{
+  "name": "finance"
+}
+
+### Bob's list excludes Alice's workspace (200)
+GET {{baseUrl}}/workspaces
+X-Dev-User: bob
+
+### Alice's catalog is hidden from Bob (404)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales
+X-Dev-User: bob
+
+### Missing identity (401)
+GET {{baseUrl}}/workspaces

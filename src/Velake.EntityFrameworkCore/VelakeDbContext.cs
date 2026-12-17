@@ -1,5 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using Velake.Stores;
+using Microsoft.EntityFrameworkCore;
 
 namespace Velake.EntityFrameworkCore;
 
