@@ -21,8 +21,22 @@ public class PermissionManager<TKey>(
         ArgumentException.ThrowIfNullOrWhiteSpace(principal);
         var relation = new Relation.Principal(privilege.GetRelationName(resource.ResourceType), principal);
 
-        // Record the grant before enabling access. A retry can finish a partial write.
-        var permission = await permissions.GrantAsync(resource, principal, privilege.Name, currentUser.Id, cancellationToken);
+        var permission = await permissions.FindAsync(resource, principal, privilege.Name, cancellationToken);
+        if (permission is null)
+        {
+            permission = new Permission<TKey>
+            {
+                WorkspaceId = resource.WorkspaceId,
+                ResourceType = resource.ResourceType,
+                ResourceId = resource.ResourceId,
+                Principal = principal,
+                Privilege = privilege.Name,
+                Grantor = currentUser.Id
+            };
+            await permissions.CreateAsync(permission, cancellationToken);
+        }
+
+        // A retry must also finish a previously failed relation write.
         await relations.CreateAsync(resource, relation, cancellationToken);
         return permission;
     }
@@ -38,7 +52,12 @@ public class PermissionManager<TKey>(
 
         // Remove access first so a failed record update cannot restore a revoked grant.
         await relations.DeleteAsync(resource, relation, cancellationToken);
-        await permissions.RevokeAsync(resource, principal, privilege.Name, cancellationToken);
+
+        var permission = await permissions.FindAsync(resource, principal, privilege.Name, cancellationToken);
+        if (permission is not null)
+        {
+            await permissions.DeleteAsync(permission, cancellationToken);
+        }
     }
 
     public Task<PagedCollection<Permission<TKey>>> ListAsync(

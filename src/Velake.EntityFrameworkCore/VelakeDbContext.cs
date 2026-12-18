@@ -13,6 +13,7 @@ public class VelakeDbContext<TKey>(DbContextOptions<VelakeDbContext<TKey>> optio
     public DbSet<Volume<TKey>> Volumes => Set<Volume<TKey>>();
     public DbSet<Function<TKey>> Functions => Set<Function<TKey>>();
     public DbSet<RegisteredModel<TKey>> RegisteredModels => Set<RegisteredModel<TKey>>();
+    public DbSet<Permission<TKey>> Permissions => Set<Permission<TKey>>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -50,5 +51,9 @@ public class VelakeDbContext<TKey>(DbContextOptions<VelakeDbContext<TKey>> optio
         model.HasOne<Schema<TKey>>().WithMany()
             .HasForeignKey(m => m.SchemaId).IsRequired().OnDelete(DeleteBehavior.Restrict);
         model.HasIndex(m => new { m.SchemaId, m.Name }).IsUnique();
+
+        modelBuilder.Entity<Permission<TKey>>()
+            .HasIndex(p => new { p.WorkspaceId, p.ResourceType, p.ResourceId, p.Principal, p.Privilege })
+            .IsUnique();
     }
 }
