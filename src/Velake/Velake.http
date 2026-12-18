@@ -141,6 +141,67 @@ X-Dev-User: alice
 GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting
 X-Dev-User: bob
 
+### Alice registers table metadata with zero-based column positions in declaration order (201)
+POST {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting/tables
+X-Dev-User: alice
+Content-Type: application/json
+
+{
+  "name": "orders",
+  "tableType": "MANAGED",
+  "dataSourceFormat": "ICEBERG",
+  "columns": [
+    { "name": "id", "typeName": "BIGINT", "nullable": false },
+    { "name": "customer_name", "typeName": "STRING" },
+    { "name": "amount", "typeName": "DECIMAL", "typeText": "DECIMAL(12,2)" }
+  ]
+}
+
+### List tables and their columns (200)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting/tables?pageSize=10
+X-Dev-User: alice
+
+### Bob needs CREATE_TABLE on reporting to create a table (403)
+POST {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting/tables
+X-Dev-User: bob
+Content-Type: application/json
+
+{
+  "name": "payments",
+  "tableType": "MANAGED",
+  "columns": [{ "name": "id", "typeName": "BIGINT" }]
+}
+
+### Schema access alone does not reveal orders (404)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting/tables/orders
+X-Dev-User: bob
+
+### Alice grants Bob SELECT on orders (200)
+POST {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting/tables/orders/permissions
+X-Dev-User: alice
+Content-Type: application/json
+
+{
+  "principal": "bob",
+  "privilege": "SELECT"
+}
+
+### List direct grants on orders (200)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting/tables/orders/permissions?principal=bob
+X-Dev-User: alice
+
+### Bob can now read orders and its columns (200)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting/tables/orders
+X-Dev-User: bob
+
+### Alice revokes Bob's SELECT on orders (204)
+DELETE {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting/tables/orders/permissions?principal=bob&privilege=SELECT
+X-Dev-User: alice
+
+### Bob can no longer read orders (404)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting/tables/orders
+X-Dev-User: bob
+
 ### Alice revokes Bob's schema access (204)
 DELETE {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting/permissions?principal=bob&privilege=USE_SCHEMA
 X-Dev-User: alice

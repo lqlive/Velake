@@ -10,6 +10,7 @@ public class VelakeDbContext<TKey>(DbContextOptions<VelakeDbContext<TKey>> optio
     public DbSet<Catalog<TKey>> Catalogs => Set<Catalog<TKey>>();
     public DbSet<Schema<TKey>> Schemas => Set<Schema<TKey>>();
     public DbSet<Table<TKey>> Tables => Set<Table<TKey>>();
+    public DbSet<Column<TKey>> Columns => Set<Column<TKey>>();
     public DbSet<Volume<TKey>> Volumes => Set<Volume<TKey>>();
     public DbSet<Function<TKey>> Functions => Set<Function<TKey>>();
     public DbSet<RegisteredModel<TKey>> RegisteredModels => Set<RegisteredModel<TKey>>();
@@ -36,6 +37,12 @@ public class VelakeDbContext<TKey>(DbContextOptions<VelakeDbContext<TKey>> optio
         table.HasOne<Schema<TKey>>().WithMany()
             .HasForeignKey(t => t.SchemaId).IsRequired().OnDelete(DeleteBehavior.Restrict);
         table.HasIndex(t => new { t.SchemaId, t.Name }).IsUnique();
+        table.HasMany(t => t.Columns).WithOne()
+            .HasForeignKey(c => c.TableId).IsRequired().OnDelete(DeleteBehavior.Cascade);
+
+        var column = modelBuilder.Entity<Column<TKey>>();
+        column.HasIndex(c => new { c.TableId, c.Name }).IsUnique();
+        column.HasIndex(c => new { c.TableId, c.OrdinalPosition }).IsUnique();
 
         var volume = modelBuilder.Entity<Volume<TKey>>();
         volume.HasOne<Schema<TKey>>().WithMany()

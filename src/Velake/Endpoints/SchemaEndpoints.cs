@@ -24,6 +24,8 @@ internal static class SchemaEndpoints
         var schema = group.MapGroup("/{name}");
         schema.MapGet("/", GetAsync).WithName(GetSchemaRoute);
         schema.MapPermissionRoutes(LookupResourceAsync);
+
+        group.MapTableEndpoints();
     }
 
     private static async ValueTask<object?> LookupCatalogAsync(

@@ -14,6 +14,7 @@ public static class VelakeServiceCollectionExtensions
         services.TryAddScoped<WorkspaceManager<TKey>>();
         services.TryAddScoped<CatalogManager<TKey>>();
         services.TryAddScoped<SchemaManager<TKey>>();
+        services.TryAddScoped<TableManager<TKey>>();
 
         return new VelakeBuilder<TKey>(services);
     }

@@ -68,6 +68,53 @@ namespace Velake.EntityFrameworkCore.Migrations
                     b.ToTable("Catalogs");
                 });
 
+            modelBuilder.Entity("Velake.Stores.Column<System.Guid>", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("Nullable")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("OrdinalPosition")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PartitionIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TableId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TypeJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("TypeName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TypeText")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TableId", "Name")
+                        .IsUnique();
+
+                    b.HasIndex("TableId", "OrdinalPosition")
+                        .IsUnique();
+
+                    b.ToTable("Columns");
+                });
+
             modelBuilder.Entity("Velake.Stores.Function<System.Guid>", b =>
                 {
                     b.Property<Guid>("Id")
@@ -394,6 +441,15 @@ namespace Velake.EntityFrameworkCore.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Velake.Stores.Column<System.Guid>", b =>
+                {
+                    b.HasOne("Velake.Stores.Table<System.Guid>", null)
+                        .WithMany("Columns")
+                        .HasForeignKey("TableId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Velake.Stores.Function<System.Guid>", b =>
                 {
                     b.HasOne("Velake.Stores.Schema<System.Guid>", null)
@@ -437,6 +493,11 @@ namespace Velake.EntityFrameworkCore.Migrations
                         .HasForeignKey("SchemaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Velake.Stores.Table<System.Guid>", b =>
+                {
+                    b.Navigation("Columns");
                 });
 #pragma warning restore 612, 618
         }

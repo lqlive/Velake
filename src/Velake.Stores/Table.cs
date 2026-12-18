@@ -16,6 +16,8 @@ public class Table<TKey> where TKey : IEquatable<TKey>
 
     public string? ViewDefinition { get; set; }
 
+    public List<Column<TKey>> Columns { get; set; } = [];
+
     public string? Comment { get; set; }
 
     public string? Owner { get; set; }
