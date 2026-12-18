@@ -1,8 +1,9 @@
 # From the repository root, run
+# dotnet ef database update --project src/Velake.EntityFrameworkCore --startup-project src/Velake
 # dotnet run --project src/Velake --configuration Release --launch-profile local
 # Send the requests in order. The first response supplies the workspace ID.
 
-@baseUrl = http://localhost:5249/api/v1
+@baseUrl = http://localhost:5250/api/v1
 @workspaceId = {{createWorkspace.response.body.$.id}}
 
 ### Alice creates a workspace (201)
@@ -58,6 +59,54 @@ X-Dev-User: bob
 ### Alice's catalog is hidden from Bob (404)
 GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales
 X-Dev-User: bob
+
+### Alice grants Bob workspace access (200)
+POST {{baseUrl}}/workspaces/{{workspaceId}}/permissions
+X-Dev-User: alice
+Content-Type: application/json
+
+{
+  "principal": "bob",
+  "privilege": "USE_WORKSPACE"
+}
+
+### List Bob's direct workspace grants (200)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/permissions?principal=bob&pageSize=10
+X-Dev-User: alice
+
+### Bob can use the workspace but cannot manage grants (403)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/permissions
+X-Dev-User: bob
+
+### Alice grants Bob access to sales (200)
+POST {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/permissions
+X-Dev-User: alice
+Content-Type: application/json
+
+{
+  "principal": "bob",
+  "privilege": "USE_CATALOG"
+}
+
+### List direct catalog grants (200)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/permissions?pageSize=10
+X-Dev-User: alice
+
+### Bob can now read sales (200)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales
+X-Dev-User: bob
+
+### Alice revokes Bob's catalog access (204)
+DELETE {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/permissions?principal=bob&privilege=USE_CATALOG
+X-Dev-User: alice
+
+### Bob can no longer read sales (404)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales
+X-Dev-User: bob
+
+### Alice revokes Bob's workspace access (204)
+DELETE {{baseUrl}}/workspaces/{{workspaceId}}/permissions?principal=bob&privilege=USE_WORKSPACE
+X-Dev-User: alice
 
 ### Missing identity (401)
 GET {{baseUrl}}/workspaces

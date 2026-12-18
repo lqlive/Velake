@@ -1,6 +1,8 @@
 using Velake.Contracts;
+using Velake.Core.Authorization;
 using Velake.Core.Metadata;
 using Velake.Core.Pagination;
+using Velake.Extensions;
 using Velake.Stores;
 
 namespace Velake.Endpoints;
@@ -16,7 +18,20 @@ internal static class CatalogEndpoints
 
         group.MapPost("/", CreateAsync);
         group.MapGet("/", ListAsync);
-        group.MapGet("/{name}", GetAsync).WithName(GetCatalogRoute);
+
+        var catalog = group.MapGroup("/{name}");
+        catalog.MapGet("/", GetAsync).WithName(GetCatalogRoute);
+        catalog.MapPermissionRoutes(LookupResourceAsync);
+    }
+
+    private static async Task<ResourceReference<Guid>?> LookupResourceAsync(HttpContext context)
+    {
+        // MANAGE can be granted independently of USE_CATALOG.
+        var workspaceId = Guid.Parse((string)context.Request.RouteValues["workspaceId"]!);
+        var name = (string)context.Request.RouteValues["name"]!;
+        var catalogs = context.RequestServices.GetRequiredService<ICatalogStore<Guid>>();
+        var catalog = await catalogs.FindByNameAsync(workspaceId, name, context.RequestAborted);
+        return catalog is null ? null : new(catalog.WorkspaceId, nameof(Catalog<Guid>), catalog.Id);
     }
 
     private static async Task<IResult> CreateAsync(
@@ -30,7 +45,15 @@ internal static class CatalogEndpoints
             StorageRoot = request.StorageRoot
         };
 
-        await manager.CreateAsync(catalog, cancellationToken);
+        try
+        {
+            await manager.CreateAsync(catalog, cancellationToken);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Results.Forbid();
+        }
+
         return Results.CreatedAtRoute(GetCatalogRoute, new { workspaceId, catalog.Name }, CatalogResponse.From(catalog));
     }
 

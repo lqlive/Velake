@@ -1,6 +1,8 @@
 using Velake.Contracts;
+using Velake.Core.Authorization;
 using Velake.Core.Metadata;
 using Velake.Core.Pagination;
+using Velake.Extensions;
 using Velake.Stores;
 
 namespace Velake.Endpoints;
@@ -16,7 +18,18 @@ internal static class WorkspaceEndpoints
 
         group.MapPost("/", CreateAsync);
         group.MapGet("/", ListAsync);
-        group.MapGet("/{workspaceId:guid}", GetAsync).WithName(GetWorkspaceRoute);
+
+        var workspace = group.MapGroup("/{workspaceId:guid}");
+        workspace.MapGet("/", GetAsync).WithName(GetWorkspaceRoute);
+        workspace.MapPermissionRoutes(LookupResourceAsync);
+    }
+
+    private static async Task<ResourceReference<Guid>?> LookupResourceAsync(HttpContext context)
+    {
+        var workspaceId = Guid.Parse((string)context.Request.RouteValues["workspaceId"]!);
+        var workspaces = context.RequestServices.GetRequiredService<IWorkspaceStore<Guid>>();
+        var workspace = await workspaces.FindByIdAsync(workspaceId, context.RequestAborted);
+        return workspace is null ? null : new(workspace.Id, nameof(Workspace<Guid>), workspace.Id);
     }
 
     private static async Task<IResult> CreateAsync(

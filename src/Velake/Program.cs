@@ -15,6 +15,7 @@ builder.Services.AddAuthentication("Development")
     .AddScheme<AuthenticationSchemeOptions, DevelopmentAuthenticationHandler>("Development", null);
 builder.Services.AddAuthorization();
 builder.Services.AddProblemDetails();
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 
 builder.Services.AddVelake<Guid>()
     .AddEntityFrameworkStores(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Velake")))
