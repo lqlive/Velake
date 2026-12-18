@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package velake.iceberg.v1;
+
+// Internal operations for managed tables. The catalog resolves names and authorizes callers.
+service IcebergService {
+  rpc CreateTable(CreateTableRequest) returns (TableResponse);
+  rpc LoadTable(LoadTableRequest) returns (TableResponse);
+}
+
+message TableKey {
+  string workspace_id = 1;
+  string catalog_id = 2;
+  string schema_id = 3;
+  string table_id = 4;
+}
+
+message Column {
+  string name = 1;
+  string type_name = 2;
+  optional string type_text = 3;
+  optional bool nullable = 4;
+  optional uint32 partition_index = 5;
+  optional string comment = 6;
+}
+
+message CreateTableRequest {
+  TableKey key = 1;
+  // Send columns in declaration order. Field IDs are assigned on creation.
+  repeated Column columns = 2;
+}
+
+message LoadTableRequest {
+  TableKey key = 1;
+  // The initial metadata version is zero.
+  uint32 version = 2;
+}
+
+message TableResponse {
+  string storage_location = 1;
+  string metadata_location = 2;
+  string metadata_json = 3;
+}
