@@ -1,7 +1,15 @@
 use velake::proto::{
-    Column, CreateTableRequest, LoadTableRequest, TableKey,
-    iceberg_service_client::IcebergServiceClient,
+    Column, CreateTableRequest, DataType, DecimalType, LoadTableRequest, PrimitiveType, TableKey,
+    data_type::Kind, iceberg_service_client::IcebergServiceClient,
 };
+
+fn column(name: &str, kind: Kind) -> Column {
+    Column {
+        name: name.into(),
+        data_type: Some(DataType { kind: Some(kind) }),
+        ..Default::default()
+    }
+}
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -17,22 +25,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("create") => {
             let columns = vec![
                 Column {
-                    name: "id".into(),
-                    type_name: "BIGINT".into(),
                     nullable: Some(false),
-                    ..Default::default()
+                    ..column("id", Kind::Primitive(PrimitiveType::Long.into()))
                 },
-                Column {
-                    name: "customer_name".into(),
-                    type_name: "STRING".into(),
-                    ..Default::default()
-                },
-                Column {
-                    name: "amount".into(),
-                    type_name: "DECIMAL".into(),
-                    type_text: Some("DECIMAL(12,2)".into()),
-                    ..Default::default()
-                },
+                column(
+                    "customer_name",
+                    Kind::Primitive(PrimitiveType::String.into()),
+                ),
+                column(
+                    "amount",
+                    Kind::Decimal(DecimalType {
+                        precision: 12,
+                        scale: 2,
+                    }),
+                ),
             ];
             client
                 .create_table(CreateTableRequest { key, columns })

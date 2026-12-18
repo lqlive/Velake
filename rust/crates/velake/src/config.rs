@@ -18,7 +18,7 @@ impl Config {
             .next()
             .ok_or("usage: velake <warehouse-directory> [port]")?;
         let port = match args.next() {
-            Some(port) => port.to_str().ok_or("invalid port")?.parse()?,
+            Some(port) => port.to_string_lossy().parse()?,
             None => DEFAULT_PORT,
         };
 

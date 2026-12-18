@@ -30,17 +30,14 @@ impl Storage {
 
     /// Creates an object without overwriting an existing one.
     pub async fn create(&self, location: &Location, data: Vec<u8>) -> Result<()> {
-        match self
-            .operator
+        self.operator
             .write_with(location.path(), data)
             .if_not_exists(true)
             .await
-        {
-            Ok(_) => Ok(()),
-            Err(error) if error.kind() == ErrorKind::ConditionNotMatch => {
-                Err(StorageError::AlreadyExists)
-            }
-            Err(error) => Err(error.into()),
-        }
+            .map_err(|error| match error.kind() {
+                ErrorKind::ConditionNotMatch => StorageError::AlreadyExists,
+                _ => error.into(),
+            })?;
+        Ok(())
     }
 }

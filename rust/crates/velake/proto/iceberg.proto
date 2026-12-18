@@ -16,12 +16,68 @@ message TableKey {
 }
 
 message Column {
+  reserved 2, 3;
+  reserved "type_name", "type_text";
+
   string name = 1;
-  string type_name = 2;
-  optional string type_text = 3;
+  // Defaults to true for columns. Nested nullability flags default to false.
   optional bool nullable = 4;
   optional uint32 partition_index = 5;
   optional string comment = 6;
+  DataType data_type = 7;
+}
+
+message DataType {
+  // Each column and nested field must specify a type.
+  oneof kind {
+    PrimitiveType primitive = 1;
+    DecimalType decimal = 2;
+    ArrayType array = 3;
+    MapType map = 4;
+    StructType struct_type = 5;
+  }
+}
+
+enum PrimitiveType {
+  PRIMITIVE_TYPE_UNSPECIFIED = 0;
+  PRIMITIVE_TYPE_BOOLEAN = 1;
+  PRIMITIVE_TYPE_INT = 2;
+  PRIMITIVE_TYPE_LONG = 3;
+  PRIMITIVE_TYPE_FLOAT = 4;
+  PRIMITIVE_TYPE_DOUBLE = 5;
+  PRIMITIVE_TYPE_STRING = 6;
+  PRIMITIVE_TYPE_BINARY = 7;
+  PRIMITIVE_TYPE_DATE = 8;
+  PRIMITIVE_TYPE_TIME = 9;
+  PRIMITIVE_TYPE_TIMESTAMP = 10;
+  PRIMITIVE_TYPE_TIMESTAMPTZ = 11;
+  PRIMITIVE_TYPE_UUID = 12;
+}
+
+message DecimalType {
+  uint32 precision = 1;
+  uint32 scale = 2;
+}
+
+message ArrayType {
+  DataType element_type = 1;
+  bool contains_null = 2;
+}
+
+message MapType {
+  DataType key_type = 1;
+  DataType value_type = 2;
+  bool value_contains_null = 3;
+}
+
+message StructType {
+  repeated StructField fields = 1;
+}
+
+message StructField {
+  string name = 1;
+  DataType data_type = 2;
+  bool nullable = 3;
 }
 
 message CreateTableRequest {

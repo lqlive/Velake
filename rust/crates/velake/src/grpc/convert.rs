@@ -1,10 +1,9 @@
-use iceberg::spec::{NestedField, Schema, UnboundPartitionSpec};
 use tonic::{Response, Status};
 use uuid::Uuid;
-use velake_iceberg::{IcebergTable, TableError, TableRef, build_schema, column_type};
+use velake_iceberg::{IcebergTable, TableError, TableRef};
 
 use super::status;
-use crate::proto::{Column, TableKey, TableResponse};
+use crate::proto::{TableKey, TableResponse};
 
 impl TryFrom<TableKey> for TableRef {
     type Error = &'static str;
@@ -17,29 +16,6 @@ impl TryFrom<TableKey> for TableRef {
             table_id: Uuid::parse_str(&key.table_id).map_err(|_| "invalid table ID")?,
         })
     }
-}
-
-impl Column {
-    fn into_field(self, id: i32) -> Result<NestedField, TableError> {
-        let data_type = column_type(&self.type_name, self.type_text.as_deref())?;
-        let required = self.nullable == Some(false);
-        let mut field = NestedField::new(id, self.name, data_type, required);
-        field.doc = self.comment;
-        Ok(field)
-    }
-}
-
-pub(super) fn table_schema(
-    columns: Vec<Column>,
-) -> Result<(Schema, UnboundPartitionSpec), TableError> {
-    let mut fields = Vec::with_capacity(columns.len());
-    for (index, column) in columns.into_iter().enumerate() {
-        let id = i32::try_from(index + 1)
-            .map_err(|_| TableError::InvalidSchema("too many columns".into()))?;
-        let position = column.partition_index;
-        fields.push((column.into_field(id)?, position));
-    }
-    build_schema(fields)
 }
 
 impl TryFrom<IcebergTable> for TableResponse {

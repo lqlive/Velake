@@ -8,10 +8,6 @@ use crate::{Result, TableError::InvalidSchema};
 pub fn build_schema(
     columns: Vec<(NestedField, Option<u32>)>,
 ) -> Result<(Schema, UnboundPartitionSpec)> {
-    if columns.is_empty() {
-        return Err(InvalidSchema("at least one column is required".into()));
-    }
-
     let spec = partition_spec(&columns)?;
     let fields = columns.into_iter().map(|(field, _)| Arc::new(field));
     let schema = Schema::builder().with_fields(fields).build()?;
@@ -19,17 +15,15 @@ pub fn build_schema(
 }
 
 fn partition_spec(columns: &[(NestedField, Option<u32>)]) -> Result<UnboundPartitionSpec> {
-    let mut partitions = Vec::new();
-    for (field, position) in columns {
-        if let Some(index) = position {
-            partitions.push((*index, field));
-        }
-    }
+    let mut partitions: Vec<_> = columns
+        .iter()
+        .filter_map(|(field, position)| position.map(|index| (index, field)))
+        .collect();
     partitions.sort_unstable_by_key(|(index, _)| *index);
 
     let mut spec = UnboundPartitionSpec::builder();
-    for (index, (position, field)) in partitions.into_iter().enumerate() {
-        if index != position as usize {
+    for (index, (position, field)) in (0..).zip(partitions) {
+        if index != position {
             return Err(InvalidSchema(
                 "partition indices must be consecutive from zero".into(),
             ));

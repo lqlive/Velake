@@ -2,7 +2,8 @@ use tonic::{Request, Response, Status};
 use velake_iceberg::{IcebergTable, TableStorage};
 use velake_storage::Storage;
 
-use super::convert::{table_response, table_schema};
+use super::convert::table_response;
+use super::schema::table_schema;
 use super::status;
 use crate::proto::iceberg_service_server::IcebergService as IcebergRpc;
 use crate::proto::{CreateTableRequest, LoadTableRequest, TableKey, TableResponse};
