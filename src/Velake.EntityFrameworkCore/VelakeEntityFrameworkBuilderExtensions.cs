@@ -15,6 +15,7 @@ public static class VelakeEntityFrameworkBuilderExtensions
         builder.Services.AddDbContext<VelakeDbContext<TKey>>(configure);
         builder.Services.TryAddScoped<IWorkspaceStore<TKey>, WorkspaceStore<TKey>>();
         builder.Services.TryAddScoped<ICatalogStore<TKey>, CatalogStore<TKey>>();
+        builder.Services.TryAddScoped<ISchemaStore<TKey>, SchemaStore<TKey>>();
         return builder.AddPermissionStore<PermissionStore<TKey>>();
     }
 }

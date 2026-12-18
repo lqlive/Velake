@@ -13,6 +13,7 @@ public static class VelakeServiceCollectionExtensions
         services.TryAddScoped<AuthorizationFilter<TKey>>();
         services.TryAddScoped<WorkspaceManager<TKey>>();
         services.TryAddScoped<CatalogManager<TKey>>();
+        services.TryAddScoped<SchemaManager<TKey>>();
 
         return new VelakeBuilder<TKey>(services);
     }

@@ -96,6 +96,59 @@ X-Dev-User: alice
 GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales
 X-Dev-User: bob
 
+### Alice creates the reporting schema (201)
+POST {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas
+X-Dev-User: alice
+Content-Type: application/json
+
+{
+  "name": "reporting",
+  "comment": "Sales reports"
+}
+
+### List schemas in sales (200)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas?pageSize=10
+X-Dev-User: alice
+
+### Bob needs CREATE_SCHEMA on sales to create a schema (403)
+POST {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas
+X-Dev-User: bob
+Content-Type: application/json
+
+{
+  "name": "analytics"
+}
+
+### Catalog access alone does not reveal reporting (404)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting
+X-Dev-User: bob
+
+### Alice grants Bob access to reporting (200)
+POST {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting/permissions
+X-Dev-User: alice
+Content-Type: application/json
+
+{
+  "principal": "bob",
+  "privilege": "USE_SCHEMA"
+}
+
+### List direct grants on reporting (200)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting/permissions?principal=bob
+X-Dev-User: alice
+
+### Bob can now read reporting (200)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting
+X-Dev-User: bob
+
+### Alice revokes Bob's schema access (204)
+DELETE {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting/permissions?principal=bob&privilege=USE_SCHEMA
+X-Dev-User: alice
+
+### Bob can no longer read reporting (404)
+GET {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/schemas/reporting
+X-Dev-User: bob
+
 ### Alice revokes Bob's catalog access (204)
 DELETE {{baseUrl}}/workspaces/{{workspaceId}}/catalogs/sales/permissions?principal=bob&privilege=USE_CATALOG
 X-Dev-User: alice

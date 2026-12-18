@@ -30,5 +30,6 @@ app.UseAuthorization();
 
 app.MapWorkspaceEndpoints();
 app.MapCatalogEndpoints();
+app.MapSchemaEndpoints();
 
 await app.RunAsync();
