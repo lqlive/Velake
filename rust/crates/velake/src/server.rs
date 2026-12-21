@@ -1,8 +1,8 @@
 use tonic::transport::{Server as GrpcServer, server::TcpIncoming};
 use velake_storage::Storage;
 
-use crate::proto::iceberg_service_server::IcebergServiceServer;
-use crate::{Config, IcebergService};
+use crate::proto::table_metadata_service_server::TableMetadataServiceServer;
+use crate::{Config, TableMetadataService};
 
 pub struct Server {
     config: Config,
@@ -13,15 +13,15 @@ impl Server {
         Self { config }
     }
 
-    /// Serves the configured warehouse until shutdown is requested.
+    /// Serves table metadata until shutdown is requested.
     pub async fn serve(self) -> Result<(), Box<dyn std::error::Error>> {
         let incoming = TcpIncoming::bind(self.config.address)?;
-        let storage = Storage::fs(self.config.warehouse)?;
-        let iceberg = IcebergService::new(storage);
+        let storage = Storage::fs(self.config.storage_root)?;
+        let metadata = TableMetadataService::new(storage);
 
-        tracing::info!(address = %incoming.local_addr()?, "Velake Iceberg service listening");
+        tracing::info!(address = %incoming.local_addr()?, "Velake table metadata service listening");
         GrpcServer::builder()
-            .add_service(IcebergServiceServer::new(iceberg))
+            .add_service(TableMetadataServiceServer::new(metadata))
             .serve_with_incoming_shutdown(incoming, shutdown())
             .await?;
         Ok(())

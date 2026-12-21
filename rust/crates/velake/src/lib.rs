@@ -6,5 +6,5 @@ pub mod proto;
 mod server;
 
 pub use config::Config;
-pub use grpc::IcebergService;
+pub use grpc::TableMetadataService;
 pub use server::Server;

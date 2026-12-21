@@ -1,6 +1,6 @@
 mod convert;
-mod iceberg;
 mod schema;
 mod status;
+mod table_metadata;
 
-pub use iceberg::IcebergService;
+pub use table_metadata::TableMetadataService;

@@ -36,8 +36,8 @@ impl IcebergTable {
         })
     }
 
-    /// Loads the exact metadata version selected by the catalog.
-    pub async fn load(storage: &TableStorage, version: u32) -> Result<Self> {
+    /// Reads the exact metadata version selected by the catalog.
+    pub async fn read(storage: &TableStorage, version: u32) -> Result<Self> {
         let metadata_location = storage.metadata_location(version)?;
         let metadata = storage.read_metadata(&metadata_location).await?;
         Ok(Self {

@@ -1,6 +1,6 @@
 use velake::proto::{
-    Column, CreateTableRequest, DataType, DecimalType, LoadTableRequest, PrimitiveType, TableKey,
-    data_type::Kind, iceberg_service_client::IcebergServiceClient,
+    Column, CreateTableRequest, DataType, DecimalType, GetTableMetadataRequest, PrimitiveType,
+    TableReference, data_type::Kind, table_metadata_service_client::TableMetadataServiceClient,
 };
 
 fn column(name: &str, kind: Kind) -> Column {
@@ -14,13 +14,13 @@ fn column(name: &str, kind: Kind) -> Column {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Keep the IDs stable so a second process can load the same table.
-    let key = Some(TableKey {
+    let key = Some(TableReference {
         workspace_id: "11111111-1111-4111-8111-111111111111".into(),
         catalog_id: "22222222-2222-4222-8222-222222222222".into(),
         schema_id: "33333333-3333-4333-8333-333333333333".into(),
         table_id: "44444444-4444-4444-8444-444444444444".into(),
     });
-    let mut client = IcebergServiceClient::connect("http://127.0.0.1:50061").await?;
+    let mut client = TableMetadataServiceClient::connect("http://127.0.0.1:50061").await?;
     let response = match std::env::args().nth(1).as_deref() {
         Some("create") => {
             let columns = vec![
@@ -46,7 +46,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("load") => {
             client
-                .load_table(LoadTableRequest { key, version: 0 })
+                .get_table_metadata(GetTableMetadataRequest { key, version: 0 })
                 .await?
         }
         _ => return Err("usage: orders <create|load>".into()),

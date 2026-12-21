@@ -3,12 +3,12 @@ use uuid::Uuid;
 use velake_iceberg::{IcebergTable, TableError, TableRef};
 
 use super::status;
-use crate::proto::{TableKey, TableResponse};
+use crate::proto::{TableReference, TableResponse};
 
-impl TryFrom<TableKey> for TableRef {
+impl TryFrom<TableReference> for TableRef {
     type Error = &'static str;
 
-    fn try_from(key: TableKey) -> Result<Self, Self::Error> {
+    fn try_from(key: TableReference) -> Result<Self, Self::Error> {
         Ok(Self {
             workspace_id: Uuid::parse_str(&key.workspace_id).map_err(|_| "invalid workspace ID")?,
             catalog_id: Uuid::parse_str(&key.catalog_id).map_err(|_| "invalid catalog ID")?,
