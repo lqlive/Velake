@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Velake.Core\Velake.Core.csproj" />
     <ProjectReference Include="..\Velake.EntityFrameworkCore\Velake.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\Velake.Iceberg\Velake.Iceberg.csproj" />
     <ProjectReference Include="..\Velake.Keto\Velake.Keto.csproj" />
   </ItemGroup>
 
