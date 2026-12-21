@@ -1,52 +1,55 @@
 use uuid::Uuid;
-use velake_storage::{Location, Storage};
+use velake_storage::{Location, Storage, StorageError};
 
 use crate::Result;
 
-/// Stable identifiers resolved by the Velake catalog.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A managed table and its catalog-assigned directory.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TableRef {
-    pub workspace_id: Uuid,
-    pub catalog_id: Uuid,
-    pub schema_id: Uuid,
     pub table_id: Uuid,
+    pub storage_location: String,
 }
 
 /// Storage scoped to one managed table.
 #[derive(Clone, Debug)]
 pub struct TableStorage {
     backend: Storage,
-    table_ref: TableRef,
+    table_id: Uuid,
     location: Location,
 }
 
 impl TableStorage {
-    pub fn new(backend: Storage, table_ref: TableRef) -> Result<Self> {
-        let path = format!(
-            "{}/{}/{}/{}",
-            table_ref.workspace_id, table_ref.catalog_id, table_ref.schema_id, table_ref.table_id
-        );
-        let location = backend.location(path)?;
+    pub fn new(backend: Storage, table: TableRef) -> Result<Self> {
+        let location = backend.resolve(table.storage_location.trim_end_matches('/'))?;
         Ok(Self {
             backend,
-            table_ref,
+            table_id: table.table_id,
             location,
         })
     }
 
-    pub fn table_ref(&self) -> &TableRef {
-        &self.table_ref
+    pub fn table_id(&self) -> Uuid {
+        self.table_id
     }
 
     pub fn location(&self) -> &Location {
         &self.location
     }
 
-    pub fn metadata_location(&self, version: u32) -> Result<Location> {
+    pub(crate) fn new_metadata_location(&self, version: u32) -> Result<Location> {
         let root = self.location.path();
-        let id = self.table_ref.table_id;
+        let id = Uuid::new_v4();
         let path = format!("{root}/metadata/{version:05}-{id}.metadata.json");
         Ok(self.backend.location(path)?)
+    }
+
+    pub(crate) fn metadata_location(&self, uri: &str) -> Result<Location> {
+        let location = self.backend.resolve(uri)?;
+        let directory = format!("{}/", self.location.path());
+        if !location.path().starts_with(&directory) {
+            return Err(StorageError::InvalidPath.into());
+        }
+        Ok(location)
     }
 
     pub fn data_location(&self) -> Result<Location> {

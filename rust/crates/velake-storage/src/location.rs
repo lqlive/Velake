@@ -18,7 +18,7 @@ impl Location {
                 .map_err(|_| StorageError::InvalidRoot)?;
             segments.pop_if_empty();
             for segment in path.split('/') {
-                if matches!(segment, "" | "." | "..") || segment.contains('\\') {
+                if matches!(segment, "" | "." | "..") || segment.contains(['\\', '\0']) {
                     return Err(StorageError::InvalidPath);
                 }
                 segments.push(segment);

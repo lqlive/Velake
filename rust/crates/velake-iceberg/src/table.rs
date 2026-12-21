@@ -13,7 +13,7 @@ pub struct IcebergTable {
 }
 
 impl IcebergTable {
-    /// Creates version zero without replacing an existing table.
+    /// Writes initial metadata for the catalog to publish.
     pub async fn create(
         storage: &TableStorage,
         schema: Schema,
@@ -27,7 +27,7 @@ impl IcebergTable {
             FormatVersion::V2,
             Default::default(),
         )?;
-        let builder = builder.assign_uuid(storage.table_ref().table_id);
+        let builder = builder.assign_uuid(storage.table_id());
         let metadata = builder.build()?.metadata;
         let metadata_location = storage.create_metadata(&metadata).await?;
         Ok(Self {
@@ -36,9 +36,9 @@ impl IcebergTable {
         })
     }
 
-    /// Reads the exact metadata version selected by the catalog.
-    pub async fn read(storage: &TableStorage, version: u32) -> Result<Self> {
-        let metadata_location = storage.metadata_location(version)?;
+    /// Reads the exact metadata file selected by the catalog.
+    pub async fn read(storage: &TableStorage, metadata_location: &str) -> Result<Self> {
+        let metadata_location = storage.metadata_location(metadata_location)?;
         let metadata = storage.read_metadata(&metadata_location).await?;
         Ok(Self {
             metadata,

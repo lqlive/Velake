@@ -17,9 +17,9 @@ impl TableMetadataService {
         Self { storage }
     }
 
-    fn table_storage(&self, key: Option<TableReference>) -> Result<TableStorage, Status> {
-        let key = key.ok_or_else(|| Status::invalid_argument("missing table reference"))?;
-        let table_ref = key.try_into().map_err(Status::invalid_argument)?;
+    fn table_storage(&self, table: Option<TableReference>) -> Result<TableStorage, Status> {
+        let table = table.ok_or_else(|| Status::invalid_argument("missing table reference"))?;
+        let table_ref = table.try_into().map_err(Status::invalid_argument)?;
         TableStorage::new(self.storage.clone(), table_ref).map_err(status::from_error)
     }
 }
@@ -31,7 +31,7 @@ impl TableMetadataGrpc for TableMetadataService {
         request: Request<CreateTableRequest>,
     ) -> Result<Response<TableResponse>, Status> {
         let request = request.into_inner();
-        let storage = self.table_storage(request.key)?;
+        let storage = self.table_storage(request.table)?;
         let (schema, spec) = table_schema(request.columns).map_err(status::create)?;
         let table = IcebergTable::create(&storage, schema, spec)
             .await
@@ -44,8 +44,8 @@ impl TableMetadataGrpc for TableMetadataService {
         request: Request<GetTableMetadataRequest>,
     ) -> Result<Response<TableResponse>, Status> {
         let request = request.into_inner();
-        let storage = self.table_storage(request.key)?;
-        let table = IcebergTable::read(&storage, request.version)
+        let storage = self.table_storage(request.table)?;
+        let table = IcebergTable::read(&storage, &request.metadata_location)
             .await
             .map_err(status::from_error)?;
         table_response(table)

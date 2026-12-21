@@ -16,8 +16,11 @@ pub(super) fn create(error: TableError) -> Status {
 pub(super) fn from_error(error: TableError) -> Status {
     match error {
         TableError::InvalidSchema(message) => Status::invalid_argument(message),
+        TableError::Storage(StorageError::InvalidPath) => {
+            Status::invalid_argument("invalid table or metadata location")
+        }
         TableError::Storage(StorageError::AlreadyExists) => {
-            Status::already_exists("table already exists")
+            Status::already_exists("metadata file already exists")
         }
         TableError::Storage(StorageError::NotFound) => {
             Status::not_found("table metadata not found")

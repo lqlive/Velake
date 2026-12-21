@@ -3475,7 +3475,9 @@ name = "velake-storage"
 version = "0.1.0"
 dependencies = [
  "opendal",
+ "percent-encoding",
  "thiserror",
+ "tokio",
  "url",
 ]
 

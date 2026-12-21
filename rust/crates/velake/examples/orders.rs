@@ -13,16 +13,16 @@ fn column(name: &str, kind: Kind) -> Column {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Keep the IDs stable so a second process can load the same table.
-    let key = Some(TableReference {
-        workspace_id: "11111111-1111-4111-8111-111111111111".into(),
-        catalog_id: "22222222-2222-4222-8222-222222222222".into(),
-        schema_id: "33333333-3333-4333-8333-333333333333".into(),
+    const USAGE: &str = "usage: orders create <table-uri> | orders load <table-uri> <metadata-uri>";
+    let mut args = std::env::args().skip(1);
+    let command = args.next().ok_or(USAGE)?;
+    let table = Some(TableReference {
         table_id: "44444444-4444-4444-8444-444444444444".into(),
+        storage_location: args.next().ok_or(USAGE)?,
     });
     let mut client = TableMetadataServiceClient::connect("http://127.0.0.1:50061").await?;
-    let response = match std::env::args().nth(1).as_deref() {
-        Some("create") => {
+    let response = match (command.as_str(), args.next()) {
+        ("create", None) => {
             let columns = vec![
                 Column {
                     nullable: Some(false),
@@ -41,15 +41,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 ),
             ];
             client
-                .create_table(CreateTableRequest { key, columns })
+                .create_table(CreateTableRequest { table, columns })
                 .await?
         }
-        Some("load") => {
+        ("load", Some(metadata_location)) => {
             client
-                .get_table_metadata(GetTableMetadataRequest { key, version: 0 })
+                .get_table_metadata(GetTableMetadataRequest {
+                    table,
+                    metadata_location,
+                })
                 .await?
         }
-        _ => return Err("usage: orders <create|load>".into()),
+        _ => return Err(USAGE.into()),
     };
     let table = response.into_inner();
     println!("{}", table.metadata_location);

@@ -8,12 +8,10 @@ use crate::proto::{TableReference, TableResponse};
 impl TryFrom<TableReference> for TableRef {
     type Error = &'static str;
 
-    fn try_from(key: TableReference) -> Result<Self, Self::Error> {
+    fn try_from(table: TableReference) -> Result<Self, Self::Error> {
         Ok(Self {
-            workspace_id: Uuid::parse_str(&key.workspace_id).map_err(|_| "invalid workspace ID")?,
-            catalog_id: Uuid::parse_str(&key.catalog_id).map_err(|_| "invalid catalog ID")?,
-            schema_id: Uuid::parse_str(&key.schema_id).map_err(|_| "invalid schema ID")?,
-            table_id: Uuid::parse_str(&key.table_id).map_err(|_| "invalid table ID")?,
+            table_id: Uuid::parse_str(&table.table_id).map_err(|_| "invalid table ID")?,
+            storage_location: table.storage_location,
         })
     }
 }

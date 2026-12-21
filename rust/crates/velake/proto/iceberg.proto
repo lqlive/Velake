@@ -9,10 +9,12 @@ service TableMetadataService {
 }
 
 message TableReference {
-  string workspace_id = 1;
-  string catalog_id = 2;
-  string schema_id = 3;
+  reserved 1, 2, 3;
+  reserved "workspace_id", "catalog_id", "schema_id";
+
   string table_id = 4;
+  // Absolute table directory URI assigned by the catalog.
+  string storage_location = 5;
 }
 
 message Column {
@@ -81,19 +83,23 @@ message StructField {
 }
 
 message CreateTableRequest {
-  TableReference key = 1;
+  TableReference table = 1;
   // Send columns in declaration order. Field IDs are assigned on creation.
   repeated Column columns = 2;
 }
 
 message GetTableMetadataRequest {
-  TableReference key = 1;
-  // The initial metadata version is zero.
-  uint32 version = 2;
+  reserved 2;
+  reserved "version";
+
+  TableReference table = 1;
+  // Exact metadata file URI selected by the catalog.
+  string metadata_location = 3;
 }
 
 message TableResponse {
   string storage_location = 1;
+  // On creation, the catalog decides whether to publish this candidate.
   string metadata_location = 2;
   string metadata_json = 3;
 }

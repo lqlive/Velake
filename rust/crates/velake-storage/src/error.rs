@@ -7,7 +7,7 @@ pub type Result<T> = std::result::Result<T, StorageError>;
 pub enum StorageError {
     #[error("invalid storage root")]
     InvalidRoot,
-    #[error("expected a relative object path")]
+    #[error("invalid storage location")]
     InvalidPath,
     #[error("object already exists")]
     AlreadyExists,
