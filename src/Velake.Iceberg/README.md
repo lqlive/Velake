@@ -21,6 +21,4 @@ ColumnDefinition[] columns =
 var created = await metadata.CreateAsync(tableId, storageLocation, columns, cancellationToken);
 ```
 
-For stored tables, `CreateAsync(table, cancellationToken)` converts the existing
-`TypeName`, `TypeText`, and `TypeJson` fields in ordinal order. Use
-`GetAsync(table, metadataLocation, cancellationToken)` to read a published file.
+Use `GetAsync(table, metadataLocation, cancellationToken)` to read a published file.

@@ -8,14 +8,6 @@ namespace Velake.Iceberg;
 public sealed class IcebergTableMetadataService<TKey>(IcebergClient client) : ITableMetadataService<TKey>
     where TKey : IEquatable<TKey>
 {
-    public Task<TableMetadata> CreateAsync(Table<TKey> table, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        ArgumentException.ThrowIfNullOrWhiteSpace(table.StorageLocation);
-        var columns = table.Columns.OrderBy(c => c.OrdinalPosition).Select(ColumnDefinition.From);
-        return CreateAsync(table.Id, table.StorageLocation, columns, cancellationToken);
-    }
-
     public async Task<TableMetadata> CreateAsync(
         TKey tableId, string storageLocation, IEnumerable<ColumnDefinition> columns, CancellationToken cancellationToken)
     {
